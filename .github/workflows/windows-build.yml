@@ -1,0 +1,46 @@
+name: Build Afterglow Windows
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  windows-release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo registry & target
+        uses: Swatinem/rust-cache@v2
+
+      - name: Generate Afterglow.ico and PNG assets
+        run: cargo run --release --bin make_icon --no-default-features -- assets
+
+      - name: Run core & unit tests
+        run: cargo test --no-default-features
+
+      - name: Build Afterglow.exe (Release)
+        run: cargo build --release
+
+      - name: Run CLI diagnostics smoke check
+        run: .\target\release\Afterglow.exe --diagnose-track "Midnight City" "M83" "Hurry Up, We're Dreaming" 243
+
+      - name: Install NSIS & build Afterglow-Setup.exe
+        shell: pwsh
+        run: |
+          choco install nsis -y --no-progress
+          & "C:\Program Files (x86)\NSIS\makensis.exe" installer\afterglow.nsi
+
+      - name: Upload Windows binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: afterglow-windows-release
+          path: |
+            target/release/Afterglow.exe
+            target/release/Afterglow-Setup.exe
+            assets/Afterglow.ico

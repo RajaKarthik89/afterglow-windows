@@ -1,0 +1,8 @@
+/target/
+.DS_Store
+*.tmp
+*.log
+logs/
+settings.json
+lyrics.json
+lyrics_cache_v2.json

@@ -1,0 +1,11 @@
+pub mod cache;
+pub mod folder_scanner;
+pub mod formats;
+pub mod lrc_parser;
+pub mod lyrics_manager;
+pub mod matching;
+pub mod models;
+pub mod multilingual;
+pub mod providers;
+pub mod synchronization;
+pub mod translation;
